@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CozyFinder — Find your next cozy game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #1D9E75;
+      --green-dark: #0F6E56;
+      --green-light: #E1F5EE;
+      --green-mid: #9FE1CB;
+      --blue-light: #E6F1FB;
+      --blue: #185FA5;
+      --blue-mid: #B5D4F4;
+      --amber-light: #FAEEDA;
+      --amber: #854F0B;
+      --amber-mid: #FAC775;
+      --bg: #FAFAF8;
+      --surface: #FFFFFF;
+      --border: rgba(0,0,0,0.1);
+      --border-strong: rgba(0,0,0,0.18);
+      --text: #1a1a18;
+      --text-muted: #6b6b65;
+      --text-faint: #9e9e96;
+      --radius: 10px;
+      --radius-pill: 20px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 0.5px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header span { font-size: 22px; }
+    header h1 { font-family: 'Lora', serif; font-size: 18px; font-weight: 400; color: var(--text); }
+    header p { font-size: 12px; color: var(--text-muted); margin-left: auto; }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+
+    .hero { text-align: center; margin-bottom: 2.5rem; }
+    .hero h2 { font-family: 'Lora', serif; font-size: 32px; font-weight: 400; margin-bottom: 0.5rem; line-height: 1.3; }
+    .hero p { font-size: 15px; color: var(--text-muted); max-width: 400px; margin: 0 auto; }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin: 1.5rem 0 0.65rem;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .chip {
+      display: inline-block;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: 0.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.12s;
+      user-select: none;
+    }
+    .chip:hover { background: #f0f0ec; color: var(--text); }
+    .chip.av { background: var(--green-light); border-color: var(--green); color: var(--green-dark); }
+    .chip.ap { background: var(--blue-light); border-color: #378ADD; color: var(--blue); }
+    .chip.ac { background: var(--amber-light); border-color: var(--amber-mid); color: var(--amber); }
+
+    hr { border: none; border-top: 0.5px solid var(--border); margin: 1.75rem 0; }
+
+    .played-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .played-row input {
+      flex: 1; padding: 9px 13px;
+      border-radius: var(--radius);
+      border: 0.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+    }
+    .played-row input:focus { border-color: var(--green); }
+    .add-btn {
+      padding: 9px 16px; border-radius: var(--radius);
+      border: 0.5px solid var(--border-strong);
+      background: var(--surface); color: var(--text-muted);
+      font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    }
+    .add-btn:hover { background: #f0f0ec; }
+
+    .played-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .played-chip {
+      font-size: 12px; padding: 4px 10px; border-radius: 10px;
+      background: #f0f0ec; color: var(--text-muted);
+      border: 0.5px solid var(--border);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .played-chip button { background: none; border: none; cursor: pointer; color: var(--text-faint); font-size: 16px; line-height: 1; padding: 0; }
+
+    .find-btn {
+      width: 100%; padding: 14px;
+      background: var(--green); color: var(--green-light);
+      border: none; border-radius: var(--radius);
+      font-size: 15px; font-weight: 500;
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+      margin-top: 1.5rem; transition: background 0.15s;
+    }
+    .find-btn:hover { background: var(--green-dark); }
+    .find-btn:disabled { background: #e0e0db; color: #a0a09a; cursor: default; }
+
+    .loading { text-align: center; padding: 3rem; color: var(--text-muted); font-size: 14px; }
+    .spinner {
+      width: 24px; height: 24px;
+      border: 2px solid #e0e0db; border-top-color: var(--green);
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+      margin: 0 auto 0.75rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .results { display: flex; flex-direction: column; gap: 12px; margin-top: 2rem; }
+
+    .game-card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: 14px;
+      padding: 1.1rem 1.25rem;
+      display: flex; gap: 16px;
+      animation: fadeIn 0.3s ease forwards;
+      opacity: 0;
+    }
+    @keyframes fadeIn { to { opacity: 1; } }
+    .game-card:nth-child(1) { animation-delay: 0.05s; }
+    .game-card:nth-child(2) { animation-delay: 0.1s; }
+    .game-card:nth-child(3) { animation-delay: 0.15s; }
+    .game-card:nth-child(4) { animation-delay: 0.2s; }
+    .game-card:nth-child(5) { animation-delay: 0.25s; }
+    .game-card:nth-child(6) { animation-delay: 0.3s; }
+
+    .game-emoji {
+      width: 54px; height: 54px; border-radius: var(--radius);
+      background: var(--green-light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; flex-shrink: 0;
+    }
+    .game-info { flex: 1; min-width: 0; }
+    .game-title { font-family: 'Lora', serif; font-size: 16px; font-weight: 500; margin-bottom: 4px; }
+    .game-desc { font-size: 13px; color: var(--text-muted); line-height: 1.55; margin-bottom: 9px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+    .tag { font-size: 11px; padding: 2px 9px; border-radius: 10px; background: var(--green-light); color: var(--green-dark); border: 0.5px solid var(--green-mid); }
+    .tag-p { font-size: 11px; padding: 2px 9px; border-radius: 10px; background: var(--blue-light); color: var(--blue); border: 0.5px solid var(--blue-mid); }
+    .game-footer { display: flex; align-items: center; justify-content: space-between; }
+    .price { font-size: 13px; font-weight: 500; }
+    .buy-link {
+      font-size: 12px; padding: 6px 13px; border-radius: var(--radius);
+      background: var(--green-light); color: var(--green-dark);
+      border: 0.5px solid var(--green-mid); text-decoration: none;
+      transition: background 0.12s;
+    }
+    .buy-link:hover { background: var(--green-mid); }
+
+    .error { text-align: center; padding: 2rem; color: #c0392b; font-size: 14px; line-height: 1.6; }
+
+    footer { text-align: center; padding: 3rem 1rem 2rem; font-size: 12px; color: var(--text-faint); }
+    footer a { color: var(--text-faint); }
+  </style>
+</head>
+<body>
+
+<header>
+  <span>🌿</span>
+  <h1>CozyFinder</h1>
+  <p>Powered by AI · Affiliate links via Fanatical</p>
+</header>
+
+<div class="container">
+  <div class="hero">
+    <h2>Find your next<br>cozy game</h2>
+    <p>Tell us what you're in the mood for and AI picks the perfect match from thousands of games.</p>
+  </div>
+
+  <div class="section-label">What vibes are you after?</div>
+  <div class="chips" id="vibes-container"></div>
+
+  <div class="section-label">Platform</div>
+  <div class="chips" id="plat-container"></div>
+
+  <div class="section-label">Pace</div>
+  <div class="chips" id="pace-container"></div>
+
+  <hr>
+
+  <div class="section-label">Games I've already played (optional)</div>
+  <div class="played-row">
+    <input type="text" id="played-input" placeholder="e.g. Stardew Valley, Animal Crossing...">
+    <button class="add-btn" id="add-btn">Add</button>
+  </div>
+  <div class="played-chips" id="played-chips"></div>
+
+  <button class="find-btn" id="find-btn" disabled>Select at least one vibe</button>
+
+  <div id="results"></div>
+</div>
+
+<footer>
+  <p>CozyFinder uses affiliate links. When you buy through our links, we may earn a small commission — at no extra cost to you. 🌱</p>
+</footer>
+
+<script>
+  const sv = new Set(), sp = new Set();
+  let sc = '', pl = [];
+
+  const vibes = [
+    {v:'farming',l:'🌱 Farming'},{v:'crafting',l:'🔨 Crafting'},{v:'exploration',l:'🗺️ Exploration'},
+    {v:'social',l:'💬 Social'},{v:'puzzle',l:'🧩 Puzzle'},{v:'story',l:'📖 Story'},
+    {v:'fishing',l:'🎣 Fishing'},{v:'building',l:'🏡 Building'},{v:'magic',l:'✨ Magic'},
+    {v:'cooking',l:'🍳 Cooking'},{v:'decorating',l:'🎨 Decorating'},{v:'nature',l:'🦋 Nature'},
+    {v:'music',l:'🎵 Music'},{v:'mystery',l:'🔍 Mystery'},{v:'romance',l:'💕 Romance'},
+    {v:'collecting',l:'🗃️ Collecting'},{v:'gardening',l:'🌸 Gardening'},{v:'dungeon',l:'⚔️ Light dungeon'}
+  ];
+  const plats = ['💻 PC / Steam','🎮 Nintendo Switch','📱 Mobile','🎯 PlayStation','🟩 Xbox'];
+  const paces = [
+    {p:'completely chill, zero pressure',l:'😌 Zero pressure'},
+    {p:'light goals and progression',l:'🌤️ Light goals'},
+    {p:'some challenge and goals',l:'🎯 Some challenge'}
+  ];
+
+  const vc = document.getElementById('vibes-container');
+  vibes.forEach(x => {
+    const b = document.createElement('span');
+    b.className = 'chip'; b.textContent = x.l;
+    b.addEventListener('click', () => {
+      sv.has(x.v) ? (sv.delete(x.v), b.classList.remove('av')) : (sv.add(x.v), b.classList.add('av'));
+      updateBtn();
+    });
+    vc.appendChild(b);
+  });
+
+  const pc = document.getElementById('plat-container');
+  plats.forEach(x => {
+    const b = document.createElement('span');
+    b.className = 'chip'; b.textContent = x;
+    b.addEventListener('click', () => {
+      sp.has(x) ? (sp.delete(x), b.classList.remove('ap')) : (sp.add(x), b.classList.add('ap'));
+    });
+    pc.appendChild(b);
+  });
+
+  const cc = document.getElementById('pace-container');
+  paces.forEach(x => {
+    const b = document.createElement('span');
+    b.className = 'chip'; b.textContent = x.l;
+    b.addEventListener('click', () => {
+      cc.querySelectorAll('.chip').forEach(c => c.classList.remove('ac'));
+      sc === x.p ? (sc = '') : (sc = x.p, b.classList.add('ac'));
+    });
+    cc.appendChild(b);
+  });
+
+  function updateBtn() {
+    const fb = document.getElementById('find-btn');
+    fb.disabled = sv.size === 0;
+    fb.textContent = sv.size > 0 ? 'Find my cozy games →' : 'Select at least one vibe';
+  }
+
+  document.getElementById('add-btn').addEventListener('click', addPlayed);
+  document.getElementById('played-input').addEventListener('keydown', e => { if (e.key === 'Enter') addPlayed(); });
+
+  function addPlayed() {
+    const inp = document.getElementById('played-input');
+    const v = inp.value.trim();
+    if (!v) return;
+    pl.push(v); inp.value = ''; renderPlayed();
+  }
+  function removePlayed(i) { pl.splice(i, 1); renderPlayed(); }
+  function renderPlayed() {
+    const c = document.getElementById('played-chips');
+    c.innerHTML = '';
+    pl.forEach((g, i) => {
+      const d = document.createElement('div');
+      d.className = 'played-chip';
+      d.innerHTML = g + '<button>×</button>';
+      d.querySelector('button').addEventListener('click', () => removePlayed(i));
+      c.appendChild(d);
+    });
+  }
+
+  document.getElementById('find-btn').addEventListener('click', findGames);
+
+  async function findGames() {
+    const fb = document.getElementById('find-btn');
+    const res = document.getElementById('results');
+    fb.disabled = true; fb.textContent = 'Searching...';
+    res.innerHTML = '<div class="loading"><div class="spinner"></div>Finding your perfect games...</div>';
+
+    try {
+      const r = await fetch('/api/recommend', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          vibes: Array.from(sv),
+          platforms: Array.from(sp),
+          pace: sc,
+          played: pl
+        })
+      });
+      const data = await r.json();
+      if (data.error) throw new Error(data.error);
+
+      res.innerHTML = '<div class="results">' + data.games.map(g => `
+        <div class="game-card">
+          <div class="game-emoji">${g.emoji}</div>
+          <div class="game-info">
+            <div class="game-title">${g.title}</div>
+            <div class="game-desc">${g.description}</div>
+            <div class="tag-row">
+              ${g.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+              ${g.platforms.map(p => `<span class="tag-p">${p}</span>`).join('')}
+            </div>
+            <div class="game-footer">
+              <div class="price">${g.price}</div>
+              <a class="buy-link" href="https://www.fanatical.com/en/search?q=${encodeURIComponent(g.title)}" target="_blank">Buy on Fanatical →</a>
+            </div>
+          </div>
+        </div>
+      `).join('') + '</div>';
+    } catch (e) {
+      res.innerHTML = `<div class="error">Something went wrong — please try again.<br><small>${e.message}</small></div>`;
+    }
+    fb.disabled = false; fb.textContent = 'Find my cozy games →'; updateBtn();
+  }
+</script>
+</body>
+</html>
